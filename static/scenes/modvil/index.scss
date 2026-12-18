@@ -1,0 +1,85 @@
+/**
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import "sass/play";
+@import "sass/header";
+@import "sass/shared";
+
+// SOFAZ Jingle Bazaar: the homepage is a single screen (the village header), never scrolls.
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  font-family: 'Google Sans', 'Arial', sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  background: #FFF8BD;
+}
+
+// SOFAZ: party game cards, either side of the fountain. Hidden until "game" is typed.
+#games {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 5vh;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4vw;
+  pointer-events: none;
+
+  santa-card {
+    --radius: 20px;
+    --ratio: 75%;
+    width: clamp(170px, 22vw, 300px);
+    font-size: clamp(15px, 1.7vw, 22px);
+    pointer-events: auto;
+    transition: opacity .4s, transform .5s cubic-bezier(.2, 1.6, .4, 1);
+  }
+}
+
+body:not(.show-games) #games santa-card {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(40px) scale(.9);
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  #games {
+    bottom: 3vh;
+    padding: 0 12px;
+    gap: 12px;
+
+    santa-card { width: calc(50% - 6px); font-size: 14px; }
+  }
+}
+
+// SOFAZ: breathing room between the title and the Play button (the tagline was removed).
+modvil-village #play {
+  margin-top: 0.35em;
+}
+
+// SOFAZ: keep the title readable over the busy village art.
+modvil-village h1 {
+  text-shadow: 0 3px 0 #0d4f8c, 0 0 3px #0d4f8c, 0 6px 22px rgba(0, 30, 70, .75), 0 0 46px rgba(0, 30, 70, .45);
+}

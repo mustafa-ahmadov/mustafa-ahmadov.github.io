@@ -1,0 +1,27 @@
+dist/
+node_modules/
+.DS_Store
+.vscode/
+.firebaserc
+.firebase/
+firebase-debug.log
+yarn.lock
+plan8-klang-sync.js
+test-results/
+playwright-report/
+.jj/
+*.code-workspace
+
+# Local server
+server.log
+server.pid
+
+# Built site (made fresh by tools/export.js on GitHub for every push)
+dist/
+
+# Links to node_modules made by "npm install" (the pattern above only matches folders)
+node_modules
+
+# Safety net: the removed bazaar game held department codes; never publish them
+bazaar/
+**/departments.json

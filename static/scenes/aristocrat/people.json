@@ -1,0 +1,16 @@
+{
+  "title": "Kimdir bu aristokrat?",
+  "mode": "unveil",
+  "musicStart": 60,
+  "labels": {"phrase": "💬 Ən çox istifadə etdiyi ifadə", "more": "💬 İfadənin davamı", "sharper": "🔍 Daha aydın", "mouth": "👄 Ağzı göstər", "eyes": "👀 Gözləri göstər", "all": "🖼️ Tam şəkil", "name": "👑 Adı göstər", "next": "Növbəti →", "done": "🎉 Son", "missing": "Şəkil tapılmadı:"},
+  "people": [
+    {"name": "Bəhruz Bəhramov", "photo": "bahruz_ars.jpeg", "mouth": [0.521, 0.348, 0.065], "eyes": [[0.481, 0.278, 0.035], [0.562, 0.276, 0.038]], "phrase": ["True…", "True… True", "True… True… Amma"]},
+    {"name": "Rövşən Cavadov", "photo": "rovshan_ars.jpeg", "mouth": [0.521, 0.372, 0.055], "eyes": [[0.486, 0.309, 0.029], [0.555, 0.306, 0.033]], "phrase": "Bu texniki məsələdir"},
+    {"name": "Nigar Brown", "photo": "nigar_ars.jpeg", "mouth": [0.53, 0.31, 0.069], "eyes": [[0.489, 0.24, 0.039], [0.567, 0.241, 0.032]], "phrase": "What is the action plan?"},
+    {"name": "Kənan Mirzəbəyli", "photo": "kanan_ars.jpeg", "mouth": [0.502, 0.29, 0.056], "eyes": [[0.47, 0.231, 0.03], [0.535, 0.228, 0.033]], "phrase": "Skolko?"},
+    {"name": "Əli Sultanlı", "photo": "ali_sultanli_ars.jpeg", "mouth": [0.484, 0.27, 0.057], "eyes": [[0.452, 0.209, 0.029], [0.52, 0.207, 0.034]], "phrase": "It is what it is"},
+    {"name": "İsrafil Məmmədov", "photo": "israfil_m_ars.jpeg", "mouth": [0.488, 0.293, 0.057], "eyes": [[0.455, 0.231, 0.029], [0.526, 0.23, 0.033]], "phrase": "Indi AI var"},
+    {"name": "İlham Fərzəliyev", "photo": "ilham_ars.jpeg", "mouth": [0.496, 0.282, 0.058], "eyes": [[0.458, 0.215, 0.031], [0.53, 0.213, 0.034]], "phrase": "Təvəzükarlıqdan uzaq olmaq"},
+    {"name": "Elman Kərimli", "photo": "elman_ars.jpeg", "mouth": [0.502, 0.306, 0.06], "eyes": [[0.463, 0.24, 0.033], [0.538, 0.237, 0.035]], "phrase": "Mənim gözüm üstə"}
+  ]
+}

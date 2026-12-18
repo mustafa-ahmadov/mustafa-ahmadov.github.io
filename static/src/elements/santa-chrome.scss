@@ -1,0 +1,203 @@
+/**
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import '../../styles/shared';
+
+$duration-sidebar: 0.25s;
+$duration-toolbar: 0.3s;
+$transition-toolbar: $duration-toolbar ease-in-out;
+
+@keyframes santa-app__hide-nav {
+  from { visibility: visible; pointer-events: none; }
+    to { visibility: hidden; pointer-events: none; }
+}
+
+:host {
+  // pointer-events: none;
+}
+
+.grow {
+  flex-grow: 1;
+}
+
+#padder {
+  z-index: $index-chrome;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-top: var(--padding-top, env(safe-area-inset-top, 0px));
+  padding-left: var(--padding-side, env(safe-area-inset-left, 0px));
+  padding-right: var(--padding-side, env(safe-area-inset-right, 0px));
+  pointer-events: none;
+}
+
+header {
+  display: flex;
+  flex-flow: row;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+
+  border-top: 20px solid transparent;
+  padding-left: 5%;
+  padding-right: 5%;
+  height: $dim-bar;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -20px;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0));
+  }
+
+  @media (max-width: ($dim-small - 1px)) {
+    border-top: 10px solid transparent;
+    padding-left: 10px;
+    padding-right: 10px;
+
+    &::before {
+      top: -10px;
+    }
+  }
+
+  // SOFAZ: while the sound is off, the sound button wiggles and glows to invite a click.
+  santa-button.sound-hint {
+    animation: sound-hint 1.8s ease-in-out infinite;
+  }
+
+  // SOFAZ: the homepage burger menu is hidden (and not clickable) until "game" is typed.
+  santa-button.menu-button.secret-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  santa-button {
+    pointer-events: auto;
+    width: $dim-bar;
+    height: $dim-bar;
+    padding: 2px;
+    transition: transform 0.25s ease-in-out, opacity 0.25s ease-in-out;
+    margin-right: 8px;
+
+    &[hidden] {
+      display: none !important;
+    }
+
+    &[disabled] {
+      transform: translateY(-100px);
+      opacity: 0;
+    }
+
+    @media (max-width: 400px) {
+      padding: 0;
+      margin-right: 4px;
+    }
+  }
+
+  // This exists to work around a Chrome bug with ::active, which isn't cleared unless the user
+  // raises their mouse on `santa-button`. We give it another thing to un-active on.
+  #active-fixer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  santa-button:active:focus ~ #active-fixer {
+    pointer-events: auto;
+  }
+}
+
+.sidebar {
+  z-index: $index-sidebar;
+  position: fixed;
+  top: 0;
+  height: 100%;
+  visibility: hidden;
+  width: 100vw;
+  opacity: 0;
+  transition: opacity $duration-sidebar cubic-bezier(0.215, 0.610, 0.355, 1.000);
+  animation: santa-app__hide-nav $duration-sidebar step-end forwards;
+  pointer-events: none;
+  will-change: transform;
+
+  .sidebar-focuser {
+    position: absolute;
+  }
+
+  .closer {
+    position: absolute;
+    height: $dim-bar + 40px;
+    cursor: pointer;
+
+    &:focus {
+      box-shadow: inset 0 0 0 4px #0004;
+      outline: 0;
+    }
+
+    @media (max-width: ($dim-small - 1px)) {
+      height: $dim-bar + 20px;
+    }
+
+    display: flex;
+    align-items: center;
+    color: #ccc;
+    font-family: 'Lobster', Sans-Serif;
+    font-weight: 400;
+    font-size: 24px;
+    padding: 0 20px;
+
+    svg.icon {
+      // TODO: icon-icon was 40px
+      width: 24px;
+      padding-left: 8px;
+      padding-right: 8px + 6px;
+      margin: 0;
+    }
+  }
+}
+
+input {
+  display: none;
+
+  &:checked ~ .sidebar {
+    visibility: visible;
+    pointer-events: auto;
+    animation: none;
+    opacity: 1;
+  }
+}
+
+
+@keyframes sound-hint {
+  0%, 100% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(255, 207, 61, 0)); }
+  8% { transform: scale(1.2) rotate(-12deg); }
+  16% { transform: scale(1.2) rotate(12deg); }
+  24% { transform: scale(1.15) rotate(-8deg); filter: drop-shadow(0 0 10px rgba(255, 207, 61, .95)); }
+  32% { transform: scale(1.05) rotate(4deg); }
+  45% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 4px rgba(255, 207, 61, .5)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  santa-button.sound-hint { animation: none; }
+}

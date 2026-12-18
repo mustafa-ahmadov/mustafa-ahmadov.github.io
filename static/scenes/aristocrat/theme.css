@@ -1,0 +1,315 @@
+/* Who Was This Aristocrat? — royal evening: deep velvet over the village, gallery "unveiling". */
+body.theme-aristocrat {
+  --theme-overlay: radial-gradient(ellipse at 50% 35%, rgba(92, 20, 60, .55), rgba(20, 8, 40, .92) 75%);
+  --velvet: radial-gradient(ellipse at 50% 40%, #6b1a3e 0%, #3a0a22 55%, #1a0410 100%);
+  --mat-radius: 10px;
+  --portrait-radius: 6px;
+  --portrait-h: min(calc(100vh - 300px), 760px);
+}
+
+/* ---------- portrait: 3:4 paintings as a pixel mosaic; then sharp mouth, sharp eyes, whole ---------- */
+
+.mode-unveil .portrait { aspect-ratio: 3 / 4; --cam: none; }
+/* every layer shares one "camera" (--cam, set by the game) so the sharp cut-outs line up exactly */
+.mode-unveil .portrait img,
+.mode-unveil .portrait.has-photo img,
+.mode-unveil .portrait .mosaic,
+.mode-unveil .portrait .mosaic-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: none;
+  transform-origin: 0 0;
+  transform: var(--cam);
+  transition: transform 1.4s cubic-bezier(.45, 0, .2, 1), opacity .6s;
+}
+/* the real photo stays hidden under the mosaic until the end (nothing peeks through) */
+.mode-unveil .portrait img#photo { opacity: 0; }
+.mode-unveil .portrait.melted img#photo { opacity: 1; }
+.mode-unveil .portrait .mosaic { image-rendering: pixelated; }  /* hard-edged squares */
+.mode-unveil .portrait .mosaic-grid {
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, .28) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(0, 0, 0, .28) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(255, 255, 255, .07), transparent 45%);
+}
+.mode-unveil .portrait.melted .mosaic,
+.mode-unveil .portrait.clear .mosaic-grid { opacity: 0; }
+.mode-unveil .portrait.melted .mosaic { transition: opacity .35s; }
+/* the sharp copies: hidden until their step; each is cut out around one feature by a mask,
+   with a thin gold glow so they pop out of the squares */
+.mode-unveil .portrait img.sharp,
+.mode-unveil .portrait.has-photo img.sharp { opacity: 0; filter: drop-shadow(0 0 6px rgba(255, 214, 90, .55)); }
+.mode-unveil .portrait.show-mouth img.sharp-mouth,
+.mode-unveil .portrait.show-eyes img.sharp-eyes { opacity: 1; }
+/* new person: snap back with no animation */
+.mode-unveil .portrait.instant img,
+.mode-unveil .portrait.instant .mosaic,
+.mode-unveil .portrait.instant .mosaic-grid { transition: none; }
+
+/* 3 pips on the painting: mouth, eyes, whole */
+.blur-pips {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  gap: 10px;
+  transform: translateX(-50%);
+  transition: opacity .6s;
+}
+.blur-pips i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #f6d77a;
+  background: rgba(20, 4, 14, .55);
+  box-shadow: 0 0 8px rgba(0, 0, 0, .6);
+  transition: background .4s, transform .4s;
+}
+.blur-pips i.on { background: #f6d77a; transform: scale(1.15); box-shadow: 0 0 12px rgba(255, 214, 90, .9); }
+.portrait.clear .blur-pips { opacity: 0; }
+
+/* a spotlight sweep across the painting when it becomes sharp */
+.mode-unveil .portrait.clear::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 240, 190, .45) 50%, transparent 70%) -150% 0 / 250% 100% no-repeat;
+  animation: sweep 1.6s ease-out .5s forwards;
+  pointer-events: none;
+}
+@keyframes sweep { to { background-position: 250% 0; } }
+.frame.flash .portrait::before { animation: flash .9s ease-out forwards !important; background: #fff !important; }
+
+/* ---------- side panel: steps, phrase, "who is it?" ---------- */
+
+.unveil-panel { display: flex; flex-direction: column; gap: 6px; }
+
+.clues .steps {
+  list-style: none;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.steps li {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1ecf4;
+  font-size: 26px;
+  filter: grayscale(1);
+  opacity: .45;
+  transition: all .3s;
+}
+.steps li.done { filter: none; opacity: .75; background: #f7ecd0; }
+.steps li.current {
+  filter: none;
+  opacity: 1;
+  background: var(--gold);
+  transform: scale(1.15);
+  box-shadow: 0 0 0 2px var(--gold-edge), 0 6px 14px rgba(176, 125, 31, .45);
+  animation: bob 1.4s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: scale(1.22) translateY(-2px); } }
+
+.unveil-panel { width: min(580px, 44vw); padding: 24px 26px 28px; }
+
+/* empty bubble until the phrase is shown */
+.quote-placeholder {
+  margin: 6px 0 0;
+  padding: 18px;
+  border-radius: 20px 20px 20px 4px;
+  border: 3px dashed rgba(107, 26, 62, .25);
+  text-align: center;
+  font: italic 700 clamp(40px, 5vw, 72px) / 1 'Playfair Display', Georgia, serif;
+  color: rgba(107, 26, 62, .35);
+}
+.quote-placeholder[hidden] { display: none; }
+.quote-placeholder { white-space: nowrap; animation: dots 1.6s ease-in-out infinite; }
+@keyframes dots { 50% { opacity: .45; } }
+
+.quote {
+  position: relative;
+  display: none;
+  margin: 6px 0 0;
+  padding: 30px 24px 24px 30px;
+  border-radius: 20px 20px 20px 4px;
+  background: linear-gradient(160deg, #3a0a22, #6b1a3e);
+  box-shadow: inset 0 0 0 2px var(--gold-3), 0 10px 24px rgba(58, 10, 34, .35);
+  color: #fff4c4;
+}
+.quote.shown { display: block; animation: quote-in .6s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes quote-in { from { opacity: 0; transform: scale(.7) rotate(-3deg); } }
+.quote::after {  /* speech-bubble tail */
+  content: '';
+  position: absolute;
+  left: -2px;
+  bottom: -16px;
+  border: 9px solid transparent;
+  border-top-color: var(--gold-3);
+  border-left-color: var(--gold-3);
+}
+.quote-mark {
+  position: absolute;
+  top: -12px;
+  left: 10px;
+  font: 700 96px / 1 'Playfair Display', Georgia, serif;
+  color: var(--gold-3);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+.quote blockquote {
+  margin: 0;
+  min-height: 1.2em;
+  font: italic 700 clamp(34px, 4.4vw, 68px) / 1.15 'Playfair Display', Georgia, serif;
+  overflow-wrap: normal;
+  hyphens: none;
+  text-shadow: 0 2px 10px rgba(255, 214, 90, .35);
+}
+.quote.typing blockquote::after {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: .9em;
+  margin-left: 4px;
+  vertical-align: -.08em;
+  background: var(--gold-3);
+  animation: caret .6s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+.guess-banner {
+  margin-top: 22px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold-edge), 0 8px 18px rgba(176, 125, 31, .45);
+  text-align: center;
+  font: 400 clamp(24px, 2.6vw, 34px) / 1.1 'Lobster', cursive;
+  color: #4a3005;
+  animation: guess-pulse 1.3s ease-in-out infinite;
+}
+.guess-banner[hidden] { display: none; }
+.guess-banner span { display: inline-block; animation: think 1.3s ease-in-out infinite; }
+@keyframes guess-pulse { 50% { transform: scale(1.05); box-shadow: 0 0 0 2px var(--gold-edge), 0 0 30px rgba(255, 214, 90, .9); } }
+@keyframes think { 50% { transform: rotate(-14deg); } }
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  body.theme-aristocrat { --portrait-h: min(50vh, 420px); }
+  .unveil-panel { width: min(560px, 100%); }
+}
+
+/* R R reset confirmation */
+.reset-mark {
+  position: fixed;
+  z-index: 20;
+  right: 24px;
+  bottom: 20px;
+  font: 700 54px / 1 'Google Sans', Roboto, sans-serif;
+  color: var(--gold-3);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+  opacity: 0;
+  pointer-events: none;
+}
+.reset-mark.show { animation: reset-spin .9s ease-out; }
+@keyframes reset-spin { 0% { opacity: 1; transform: rotate(0) scale(.6); } 60% { opacity: 1; transform: rotate(-360deg) scale(1.1); } 100% { opacity: 0; transform: rotate(-360deg) scale(1); } }
+
+/* back arrow: small and round */
+.mode-unveil #back { width: 46px; height: 46px; padding: 0; font-size: 22px; }
+
+/* hold back for 7s → restart: a filling ring with the seconds left */
+.hold-ring {
+  --p: 0;
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(26, 4, 16, .85) 58%, transparent 59%),
+    conic-gradient(#f2cf6b calc(var(--p) * 360deg), rgba(40, 8, 26, .55) 0);
+  box-shadow: 0 0 40px rgba(0, 0, 0, .6);
+  color: #fff4c4;
+  font: 700 54px / 1 'Google Sans', Roboto, sans-serif;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity .2s, transform .2s;
+  pointer-events: none;
+}
+.hold-ring.show { opacity: 1; transform: none; }
+
+/* bigger frame: compact header in this game */
+.theme-aristocrat .page-header h1 { font-size: clamp(30px, 3.6vw, 46px); margin: 0 0 2px; }
+.theme-aristocrat .stage { max-width: 1320px; }
+.theme-aristocrat .unveil-panel .controls { justify-content: center; margin-top: 22px; }
+.theme-aristocrat .unveil-panel .pill-button { font-size: 22px; padding: 12px 28px; }
+
+/* ---------- tip panel: same height as the gilded frame, fixed slots so nothing jumps ---------- */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
+  .theme-aristocrat .unveil-panel {
+    box-sizing: border-box;
+    height: calc(var(--portrait-h) + 80px);  /* the frame = photo + 40px of gilding each side */
+    margin-top: -8px;  /* line up with the frame (the crest above it is taller than nothing) */
+    padding: 22px 30px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-radius: 22px;
+    background:
+      radial-gradient(ellipse at 50% 0%, #fffaf0, #fff 60%);
+    box-shadow: inset 0 0 0 3px #f2cf6b, inset 0 0 0 6px #fff, inset 0 0 0 7px rgba(176, 125, 31, .35),
+      var(--card-shadow), var(--flat-shadow);
+  }
+  .theme-aristocrat .clues .steps { margin: 0; flex: none; }
+  /* the middle slot takes all free space; the bubble (or its placeholder) sits in its centre */
+  .theme-aristocrat .quote-placeholder,
+  .theme-aristocrat .quote.shown {
+    flex: 1;
+    min-height: 0;
+    margin: 26px 0 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .theme-aristocrat .quote.shown { padding: 44px 34px 36px; }
+  .theme-aristocrat .quote blockquote { text-align: center; }
+  .theme-aristocrat .quote-mark { top: -6px; left: 18px; }
+  .theme-aristocrat .quote-placeholder { align-items: center; }
+  .theme-aristocrat .quote-placeholder[hidden] { display: none; }
+  .theme-aristocrat .quote-placeholder {
+    font-size: clamp(64px, 7vw, 120px);
+    color: rgba(107, 26, 62, .5);
+    border-color: rgba(107, 26, 62, .3);
+    background: rgba(107, 26, 62, .04);
+  }
+  /* "Kimdir?" keeps its place even while hidden, so showing it pushes nothing */
+  .theme-aristocrat .guess-banner { flex: none; margin: 0; }
+  .theme-aristocrat .guess-banner[hidden] { display: block; visibility: hidden; animation: none; }
+  .theme-aristocrat .unveil-panel .controls { flex: none; margin-top: 18px; }
+  /* the back arrow keeps its place too, so the main button never slides sideways */
+  .theme-aristocrat .unveil-panel #back[hidden] { display: inline-grid; visibility: hidden; }
+}
+
+/* ---------- blur version ("aristoblur"): the photo itself is blurred instead of the mosaic ---------- */
+.hide-blur .portrait .mosaic,
+.hide-blur .portrait .mosaic-grid { display: none; }
+.hide-blur.mode-unveil .portrait img#photo {
+  opacity: 1;
+  filter: blur(var(--blur, 42px)) saturate(1.15);
+  transition: filter 1.3s cubic-bezier(.3, 0, .2, 1), transform 1.4s cubic-bezier(.45, 0, .2, 1), opacity .6s;
+}
+.hide-blur.mode-unveil .portrait.clear img#photo { filter: none; }
+.hide-blur.mode-unveil .portrait.instant img#photo { transition: none; }

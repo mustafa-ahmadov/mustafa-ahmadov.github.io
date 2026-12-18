@@ -1,0 +1,56 @@
+/**
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+modvil-village {
+  font-size: 72px;
+  line-height: 0.75em;
+
+  @media (max-width: 768px - 1px) {
+    font-size: 44px;
+  }
+
+  svg.google {
+    fill: #fff;
+    filter: drop-shadow(0 1px 0 rgba(0,0,0,.25));
+    height: 38px;
+    min-width: 62px;
+    width: 62px;
+  }
+
+  h1 {
+    font-size: inherit;
+    margin: 6px 12px;
+    font-family: 'Lobster', sans-serif;
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 18px rgba(0, 60, 120, .45);
+    transform: rotateZ(-3deg) skew(-4deg);
+    font-weight: 400;
+  }
+
+  p {
+    font-weight: 500;
+    font-size: 0.3em;
+    line-height: 1em;
+    text-shadow: 0 1px 0 rgba(0,0,0,.33), 0 1px 3px rgba(0, 0, 0, 0.2);
+    font-family: 'Google Sans', Arial, sans-serif;
+    max-width: 400px;
+    margin: 0.4em 1em 0.9em;
+    padding: 0.6em 1.1em;
+    border-radius: 0.9em;
+    background: rgba(24, 48, 92, .55);
+    line-height: 1.3em;
+  }
+}

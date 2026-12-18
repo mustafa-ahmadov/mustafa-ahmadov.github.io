@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!--
+ Copyright 2020 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Lobster|Google+Sans:400,500,700&subset=latin-ext" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+
+<script type="module">
+import api from '../../src/scene/api.js';
+import '../../src/polyfill/css.js';
+import * as helpers from './helpers.js';
+import './elements/modvil-village.js';
+import '../../src/elements/santa-card.js';
+
+// SOFAZ Jingle Bazaar homepage: just the village header with the Play button, fitted to the screen.
+
+const villageLoadSounds = helpers.mobileAndTabletCheck() ? 'village_load_mobile_sounds' : 'village_load_sounds';
+api.preload.sounds(villageLoadSounds);
+api.preload.sounds('generic_load_sounds');
+
+api.config({
+  sound: ['music_start_village', 'village_start'],
+});
+
+api.preload.images(
+  'img/ornament.svg',
+  'img/village/1.svg',
+  'img/village/2.svg',
+  'img/village/3.svg',
+  'img/village/4.svg',
+);
+
+document.getElementById('village').active = true;  // village animations + their sounds
+
+const play = document.getElementById('play');
+play.addEventListener('click', () => {
+  // SOFAZ: Play shows the game cards (only on; typing "game" toggles them)
+  if (!document.body.classList.contains('show-games')) {
+    api.secretGames(true);
+  }
+});
+play.addEventListener('mousedown', () => api.play('generic_button_click'));
+play.addEventListener('mouseenter', () => api.play('generic_button_over'));
+play.addEventListener('touchstart', () => api.play('generic_button_click'), {passive: true});
+
+// SOFAZ: game cards and the burger menu are hidden until someone types "game" (again hides them).
+// The host owns the on/off state; we report typing done inside this page and follow the host.
+(function secretGames() {
+  let typed = '';
+  document.addEventListener('keydown', (ev) => {
+    const key = ev.key;
+    if (!key || key.length !== 1 || ev.ctrlKey || ev.metaKey || ev.altKey) {
+      return;
+    }
+    typed = (typed + key.toLowerCase()).slice(-4);
+    if (typed === 'game') {
+      typed = '';
+      api.secretGames(true);
+    }
+  });
+  api.addEventListener('secret-games', (ev) => {
+    document.body.classList.toggle('show-games', ev.detail);
+  });
+})();
+
+api.ready(() => {
+  api.focusOnMenu();
+});
+</script>
+
+<modvil-village id="village">
+  <svg class="google" viewBox="0 0 62 38" aria-label="SOFAZ"><text x="31" y="26" text-anchor="middle" font-family="'Google Sans', Roboto, Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="0.5">SOFAZ</text></svg>
+  <h1>Yeni İl Gecəsi 2027</h1>
+  <button id="play"><span msgid="play"></span></button>
+</modvil-village>
+
+<div id="games">
+  <santa-card id="aristocrat"></santa-card>
+  <santa-card id="aristofade"></santa-card>
+  <santa-card id="aristoblur"></santa-card>
+</div>
+
+</body>
+</html>
