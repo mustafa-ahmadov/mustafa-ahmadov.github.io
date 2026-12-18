@@ -38,12 +38,22 @@ body.theme-aristocrat {
 .mode-unveil .portrait.melted .mosaic,
 .mode-unveil .portrait.clear .mosaic-grid { opacity: 0; }
 .mode-unveil .portrait.melted .mosaic { transition: opacity .35s; }
-/* the sharp copies: hidden until their step; each is cut out around one feature by a mask,
-   with a thin gold glow so they pop out of the squares */
+/* the sharp copies: each shows only the revealed areas (a mask drawn by the game, the size of the
+   photo, so "cover" lines it up with the photo exactly); a new area fades in */
 .mode-unveil .portrait img.sharp,
-.mode-unveil .portrait.has-photo img.sharp { opacity: 0; filter: drop-shadow(0 0 6px rgba(255, 214, 90, .55)); }
-.mode-unveil .portrait.show-mouth img.sharp-mouth,
-.mode-unveil .portrait.show-eyes img.sharp-eyes { opacity: 1; }
+.mode-unveil .portrait.has-photo img.sharp {
+  opacity: 0;
+  filter: none;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: opacity .55s ease, transform 1.4s cubic-bezier(.45, 0, .2, 1);
+}
+.mode-unveil .portrait img.sharp.on { opacity: 1; }
+.mode-unveil .portrait.clear img.sharp { opacity: 0; }
 /* new person: snap back with no animation */
 .mode-unveil .portrait.instant img,
 .mode-unveil .portrait.instant .mosaic,
@@ -316,3 +326,76 @@ body.theme-aristocrat {
 
 /* emoji-only button labels (👄 👀 🖼️ 🔍): bigger icon, wider pill */
 .theme-aristocrat .unveil-panel .pill-button.icon-only { font-size: 34px; line-height: 1; min-width: 140px; padding: 10px 28px; }
+
+/* ---------- version without the phrase (piksel): a step list instead of the phrase ---------- */
+.no-phrase .clues .steps,
+.no-phrase .quote,
+.no-phrase .quote-placeholder,
+.no-phrase .blur-pips { display: none !important; }
+.reveal-list {
+  flex: 1;
+  min-height: 0;
+  gap: 1.1vh;
+  margin: 6px 0 18px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+}
+.reveal-list li {
+  position: relative;
+  flex: 0 1 64px;   /* shrinks with the panel's height; stays round (aspect-ratio) */
+  min-height: 26px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1ecf4;
+  font-size: clamp(15px, 3.4vh, 34px);
+  filter: grayscale(1);
+  opacity: .35;
+  transition: all .35s;
+}
+/* a thin line joining the steps */
+.reveal-list li + li::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2px;
+  height: 100vh;
+  max-height: 3vh;
+  margin-left: -1px;
+  background: rgba(176, 125, 31, .25);
+}
+.reveal-list li.done { filter: none; opacity: .8; background: #f7ecd0; }
+.reveal-list li.done::after {  /* small check mark */
+  content: '✓';
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #b07d1f;
+  color: #fff;
+  font: 700 13px / 1 'Google Sans', Roboto, sans-serif;
+}
+.reveal-list li.current {
+  filter: none;
+  opacity: 1;
+  background: var(--gold);
+  transform: scale(1.22);
+  box-shadow: 0 0 0 2px var(--gold-edge), 0 6px 16px rgba(176, 125, 31, .5);
+  animation: bob 1.4s ease-in-out infinite;
+}
+/* without the phrase the panel is a slim rail beside the portrait */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
+  .theme-aristocrat.no-phrase .unveil-panel { width: 300px; padding: 22px 18px 24px; }
+  .theme-aristocrat.no-phrase .unveil-panel .pill-button:not(.icon-only) { white-space: nowrap; font-size: 19px; padding: 12px 20px; }
+  .theme-aristocrat.no-phrase .guess-banner { font-size: 26px; padding: 10px 12px; }
+}

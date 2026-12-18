@@ -544,10 +544,12 @@ function whoosh() {
  * "phrase" may be a list, shown one press at a time, e.g. ["True…", "True… True", "True… True… Amma"].
  */
 function unveil({data, people, photos, els, music, burst, theme}) {
-  // step: 0 blurred, 1..K phrase parts, K+1 mouth, K+2 eyes, K+3 whole portrait, K+4 name
-  // (K = number of phrase parts)
+  // step: 0 hidden, 1..K phrase parts, K+1..K+N the reveal steps (the last one, "all", shows the
+  // whole portrait), K+N+1 name.  K = number of phrase parts (0 with theme.phrase === false),
+  // N = number of reveal steps (theme.reveal, e.g. ['outline', 'eye', 'eyes', 'nose', 'all']).
+  const SHOW_PHRASE = theme.phrase !== false;
   const parts = (p) => (Array.isArray(p.phrase) ? p.phrase : [p.phrase || '']);
-  const K = () => parts(people[index]).length;
+  const K = () => (SHOW_PHRASE ? parts(people[index]).length : 0);
   const COLS = Number(data.pixels) || 14;  // mosaic squares across the hidden portrait
   // how the portrait is hidden (theme.hide):
   //   'mosaic' (default) big pixel squares, then sharp mouth, sharp eyes, whole portrait
@@ -562,8 +564,14 @@ function unveil({data, people, photos, els, music, burst, theme}) {
     ? data.blurSteps.map(Number) : [24, 16, 10, 6, 3, 0];
   document.body.classList.add(BLUR_MODE ? 'hide-blur' : 'hide-mosaic');
   if (STEPS_MODE) document.body.classList.add('hide-steps');
-  const ZOOM = Number(data.faceZoom) || 2.4;  // how close the camera goes for the mouth and eyes
-  const N = STEPS_MODE ? LEVELS.length - 2 : 3;  // presses after the phrase until the photo is sharp
+  const ZOOM = Number(data.faceZoom) || 2.4;  // how close the camera goes for face features
+  // What each press after the phrase shows. 'all' (always last) = the whole portrait.
+  const REVEAL = STEPS_MODE
+    ? [...Array(LEVELS.length - 3).fill('sharper'), 'all']  // one blur level per press
+    : [...(Array.isArray(theme.reveal) ? theme.reveal : ['mouth', 'eyes'])
+        .filter((id) => id !== 'all'), 'all'];
+  const N = REVEAL.length;
+  const FACE_STEPS = ['mouth', 'eyes', 'eye', 'nose'];  // the camera moves in close for these
   let curBlur = BLUR;
   const SHARP = () => K() + N;
   /** 0 blurred, 1 phrase, 2 sharpening, 3 name: the stage for the progress strip and the button. */
@@ -578,17 +586,19 @@ function unveil({data, people, photos, els, music, burst, theme}) {
   pips.className = 'blur-pips';
   pips.setAttribute('aria-hidden', 'true');
   pips.innerHTML = '<i></i>'.repeat(N);
-  // sharp copies of the photo on top of the blurred one, each cut out around one feature
-  const sharp = {};
-  for (const key of ['eyes', 'mouth']) {
+  // Two sharp copies of the photo above the hidden one. Each shows only the areas revealed so far
+  // (a mask drawn on a canvas, see drawMask). They take turns, so a new area fades in smoothly.
+  const layers = [0, 1].map(() => {
     const img = document.createElement('img');
-    img.className = `sharp sharp-${key}`;
+    img.className = 'sharp';
     img.alt = '';
     img.setAttribute('aria-hidden', 'true');
     els.photo.after(img);
-    sharp[key] = img;
-  }
-  sharp.eyes.after(pips);
+    return img;
+  });
+  let front = 0;      // the layer currently shown
+  let shownMask = 0;  // the reveal level the shown layer has (0 = nothing)
+  layers[0].after(pips);
   // the hidden portrait: a tiny copy of the photo, stretched with hard edges = big mosaic squares
   const mosaic = document.createElement('canvas');
   mosaic.className = 'mosaic';
@@ -644,6 +654,9 @@ function unveil({data, people, photos, els, music, burst, theme}) {
     phrase: '💬 Show the phrase',
     more: '💬 More…',
     sharper: '🔍 Clearer',
+    outline: '👤',
+    eye: '👁️',
+    nose: '👃',
     mouth: '👄 Show the mouth',
     eyes: '👀 Show the eyes',
     all: '🖼️ Whole portrait',
@@ -652,6 +665,19 @@ function unveil({data, people, photos, els, music, burst, theme}) {
     done: '🎉 Done',
     missing: 'Photo not found:',
   }, data.labels || {});
+
+  // Versions without the phrase: a vertical list of the steps (icons) in the panel instead.
+  const ICONS = {hidden: '🧩', outline: '👤', eye: '👁️', eyes: '👀', nose: '👃', mouth: '👄',
+    sharper: '🔍', all: '🖼️', name: '👑'};
+  let list = null;
+  if (!SHOW_PHRASE) {
+    document.body.classList.add('no-phrase');
+    list = document.createElement('ol');
+    list.className = 'reveal-list';
+    list.setAttribute('aria-hidden', 'true');
+    list.innerHTML = ['hidden', ...REVEAL, 'name'].map((id) => `<li>${ICONS[id] || '•'}</li>`).join('');
+    ui.guess.before(list);
+  }
 
   /** Largest font size (up to the CSS maximum) at which every word of the phrase fits. */
   function fitQuote(text) {
@@ -694,40 +720,140 @@ function unveil({data, people, photos, els, music, burst, theme}) {
   let shownIndex = -1;
 
   /**
-   * Zooms in on the face for the mouth/eyes steps and cuts the sharp copies out around the mouth
-   * and each eye. The photo fills the frame like object-fit: cover, so photo fractions are mapped
-   * to the frame first.
+   * The areas (in photo fractions) that are sharp after `level` reveal steps, for one person.
+   * Shapes: {e: [cx, cy, rx, ry]} ellipse, {ring: [outer, inner]} ellipse with a hole,
+   * {bar: [x1, y1, x2, y2, width]} rounded bar, {box: [cx, top, bottom, width]} rounded box.
    */
-  function placeFeatures(p, level) {
+  function areas(p, level) {
+    const r = p.reveal || {};
+    const eyes = r.eyes || p.eyes || [];
+    const eye = ([x, y, w]) => ({e: [x, y, w * 0.95, w * 0.62]});
+    const shapes = [];
+    for (const id of REVEAL.slice(0, level)) {
+      if (id === 'outline' && r.head && r.face) {
+        shapes.push({ring: [r.head, r.face]});
+        (r.arms || []).forEach((bar) => shapes.push({bar}));
+      } else if (id === 'eye' && eyes[0]) {
+        shapes.push(eye(eyes[0]));
+      } else if (id === 'eyes') {
+        eyes.forEach((e) => shapes.push(eye(e)));
+      } else if (id === 'nose' && r.nose) {
+        shapes.push({box: r.nose});
+      } else if (id === 'mouth' && p.mouth) {
+        const [x, y, w] = p.mouth;
+        shapes.push({e: [x, y, w * 0.8, w * 0.42]});
+      }
+    }
+    return shapes;
+  }
+
+  /** Draws the sharp areas as a soft-edged mask image the size of the photo (a data: URL). */
+  function drawMask(shapes) {
+    const iw = els.photo.naturalWidth || 3;
+    const ih = els.photo.naturalHeight || 4;
+    const W = 480;
+    const H = Math.round(W * ih / iw);
+    const OFF = W * 4;  // shapes are drawn off-canvas; only their blurred shadow lands on it
+    const canvas = () => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+      // Soft edges in every browser (Safari has no canvas filter): a blurred shadow of the shape.
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 7;
+      ctx.shadowOffsetX = OFF;
+      ctx.fillStyle = ctx.strokeStyle = '#000';
+      return [c, ctx];
+    };
+    const ellipse = (ctx, [cx, cy, rx, ry]) => {
+      ctx.beginPath();
+      ctx.ellipse(cx * W - OFF, cy * H, rx * W, ry * H, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    const [c, ctx] = canvas();
+    for (const s of shapes) {
+      if (s.e) {
+        ellipse(ctx, s.e);
+      } else if (s.ring) {  // the head with the face cut out of it
+        const [ring, rc] = canvas();
+        ellipse(rc, s.ring[0]);
+        rc.globalCompositeOperation = 'destination-out';
+        ellipse(rc, s.ring[1]);
+        ctx.save();
+        ctx.shadowColor = 'transparent';
+        ctx.drawImage(ring, 0, 0);
+        ctx.restore();
+      } else if (s.bar) {
+        const [x1, y1, x2, y2, w] = s.bar;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = w * W;
+        ctx.beginPath();
+        ctx.moveTo(x1 * W - OFF, y1 * H);
+        ctx.lineTo(x2 * W - OFF, y2 * H);
+        ctx.stroke();
+      } else if (s.box) {
+        const [cx, top, bottom, w] = s.box;
+        const x = (cx - w / 2) * W - OFF;
+        const rr = Math.min(w * W, (bottom - top) * H) * 0.3;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, top * H, w * W, (bottom - top) * H, rr);
+        else ctx.rect(x, top * H, w * W, (bottom - top) * H);
+        ctx.fill();
+      }
+    }
+    return c.toDataURL('image/png');
+  }
+
+  /**
+   * Shows the sharp areas for `level` (fading the new ones in) and moves the camera: the whole
+   * portrait, or close on the face while face features are being revealed.
+   */
+  function placeFeatures(p, level, redraw = false) {
+    const id = REVEAL[level - 1];  // the step just shown (undefined before the first)
+    const showSharp = !STEPS_MODE && level > 0 && id !== 'all';
+    if (!showSharp) {
+      layers.forEach((l) => l.classList.remove('on'));
+      shownMask = 0;
+    } else if (level !== shownMask || redraw) {
+      const url = `url("${drawMask(areas(p, level))}")`;
+      const growing = level > shownMask && !redraw;
+      const next = layers[1 - front];
+      const prev = layers[front];
+      next.style.maskImage = next.style.webkitMaskImage = url;
+      if (growing) {  // new layer fades in on top; the old one goes once it is covered
+        next.style.zIndex = '2';
+        prev.style.zIndex = '1';
+        next.classList.add('on');
+        setTimeout(() => {
+          if (layers[front] === next) prev.classList.remove('on');
+        }, 600);
+      } else {  // fewer areas (back): the old layer fades out on top of the new one
+        next.style.zIndex = '1';
+        prev.style.zIndex = '2';
+        next.classList.add('on');
+        prev.classList.remove('on');
+      }
+      front = 1 - front;
+      shownMask = level;
+    }
+
+    // camera, in % of the frame (the photo fills it like object-fit: cover)
     const W = els.portrait.clientWidth || 1;
     const H = els.portrait.clientHeight || 1;
     const iw = els.photo.naturalWidth || 3;
     const ih = els.photo.naturalHeight || 4;
     const k = Math.max(W / iw, H / ih);
-    const ox = (W - iw * k) / 2;
-    const oy = (H - ih * k) / 2;
-    const X = (u) => ((ox + u * iw * k) / W) * 100;  // photo fraction → % of the frame
-    const Y = (v) => ((oy + v * ih * k) / H) * 100;
-    const R = (w) => ((w * iw * k) / W) * 100;  // a width on the photo → % of the frame width
-
-    const mouth = Array.isArray(p.mouth) ? p.mouth : null;
-    const eyes = Array.isArray(p.eyes) ? p.eyes : [];
-    // the soft round cut-outs (the ellipse is a bit bigger than the feature itself)
-    const spot = ([x, y, w], sx, sy) =>
-      `radial-gradient(${R(w) * sx}% ${R(w) * sy * W / H}% at ${X(x)}% ${Y(y)}%, #000 55%, transparent 100%)`;
-    const setMask = (img, value) => {
-      img.style.maskImage = value;
-      img.style.webkitMaskImage = value;
-    };
-    setMask(sharp.mouth, mouth ? spot(mouth, 1.05, 0.62) : 'none');
-    setMask(sharp.eyes, eyes.length ? eyes.map((e) => spot(e, 1.25, 0.95)).join(', ') : 'none');
-
-    // camera: whole portrait (a touch enlarged to hide the blur's soft edges) or close on the face
-    const feats = [mouth, ...eyes].filter(Boolean);
+    const X = (u) => (((W - iw * k) / 2 + u * iw * k) / W) * 100;
+    const Y = (v) => (((H - ih * k) / 2 + v * ih * k) / H) * 100;
+    const r = p.reveal || {};
+    const feats = [...(r.eyes || p.eyes || [])];
+    if (r.nose) feats.push([r.nose[0], (r.nose[1] + r.nose[2]) / 2]);
+    else if (p.mouth) feats.push(p.mouth);
     let z = BLUR_MODE ? 1 + curBlur / 300 : 1;  // blur: a touch bigger to hide its soft edges
     let cx = 50;
     let cy = 50;
-    if (!STEPS_MODE && (level === 1 || level === 2) && feats.length) {
+    if (!STEPS_MODE && FACE_STEPS.includes(id) && feats.length) {
       z = ZOOM;
       cx = feats.reduce((a, f) => a + X(f[0]), 0) / feats.length;
       cy = feats.reduce((a, f) => a + Y(f[1]), 0) / feats.length;
@@ -740,9 +866,10 @@ function unveil({data, people, photos, els, music, burst, theme}) {
     const ty = clamp(50 - z * cy);
     els.portrait.style.setProperty('--cam', `translate(${tx}%, ${ty}%) scale(${z})`);
   }
+
   // re-place the cut-outs when the frame size or the photo changes (no full re-render)
   let placed = null;
-  const replace = () => placed && placeFeatures(...placed);
+  const replace = () => placed && placeFeatures(placed[0], placed[1], true);
   addEventListener('resize', replace);
   els.photo.addEventListener('load', () => {
     replace();
@@ -753,6 +880,8 @@ function unveil({data, people, photos, els, music, burst, theme}) {
     const p = people[index];
     if (shownIndex !== index) {  // new person: hide instantly (no peek at the face)
       mosaic.width = mosaic.width;  // wipe the previous person's mosaic until the new photo loads
+      layers.forEach((l) => l.classList.remove('on'));
+      shownMask = 0;
       els.portrait.classList.add('instant');
       requestAnimationFrame(() => requestAnimationFrame(() => els.portrait.classList.remove('instant')));
       shownIndex = index;
@@ -762,7 +891,7 @@ function unveil({data, people, photos, els, music, burst, theme}) {
     const revealed = st === 3;
     els.counter.textContent = `${index + 1} / ${people.length}`;
 
-    // 0 hidden, 1 mouth, 2 mouth + eyes, 3 whole portrait
+    // how many reveal steps are shown (N = whole portrait)
     const level = Math.min(Math.max(step - K(), 0), N);
     const clear = level === N;
     const wasClear = els.portrait.classList.contains('clear');
@@ -770,14 +899,14 @@ function unveil({data, people, photos, els, music, burst, theme}) {
     els.portrait.style.setProperty('--blur', `${curBlur}px`);
     placed = [p, level];
     placeFeatures(p, level);
-    els.portrait.classList.toggle('show-mouth', !STEPS_MODE && level >= 1 && !clear);
-    els.portrait.classList.toggle('show-eyes', !STEPS_MODE && level >= 2 && !clear);
     els.portrait.classList.toggle('clear', clear);
     [...pips.children].forEach((pip, i) => pip.classList.toggle('on', i < level));
     els.portrait.classList.toggle('has-photo', Boolean(url));
     els.portrait.classList.toggle('revealed', revealed);
     els.photo.src = url || '';
-    sharp.mouth.src = sharp.eyes.src = url || '';
+    layers.forEach((l) => {
+      if (l.getAttribute('src') !== (url || '')) l.src = url || '';
+    });
     if (clear && !wasClear && animate !== 'instant') {
       meltMosaic();  // the squares shrink away
     } else if (!clear) {
@@ -795,27 +924,32 @@ function unveil({data, people, photos, els, music, burst, theme}) {
       li.classList.toggle('done', i < st);
       li.classList.toggle('current', i === st);
     });
-    ui.quote.classList.toggle('shown', st >= 1);
-    els.clueEmpty.hidden = st >= 1;
-    if (st >= 1) {
+    if (list) {  // the step list (versions without the phrase): one row per press
+      const at = step <= K() ? 0 : Math.min(step - K(), N + 1);
+      [...list.children].forEach((li, i) => {
+        li.classList.toggle('done', i < at);
+        li.classList.toggle('current', i === at);
+      });
+    }
+    ui.quote.classList.toggle('shown', SHOW_PHRASE && st >= 1);
+    els.clueEmpty.hidden = !SHOW_PHRASE || st >= 1;
+    if (SHOW_PHRASE && st >= 1) {
       const list = parts(p);
       typeQuote(list[Math.min(step, list.length) - 1], animate && st === 1);
     } else {
       clearInterval(typer);
       ui.quoteText.textContent = '';
     }
-    ui.guess.hidden = st !== 2;
+    ui.guess.hidden = st !== 2 || (!SHOW_PHRASE && !clear);  // "Kimdir?"
 
     els.plaque.textContent = revealed ? p.name : (data.plaque || '? ? ?');
     els.plaque.parentElement.classList.toggle('named', revealed);
 
     const last = index === people.length - 1;
-    const morePhrase = st === 1 && step < K();
-    els.action.textContent = morePhrase ? L.more
-      : st === 0 ? L.phrase
-      : step < SHARP() && STEPS_MODE ? (step - K() < N - 1 ? L.sharper : L.all)
-      : step < SHARP() ? [L.mouth, L.eyes, L.all][step - K()]  // what the next press shows
-      : st === 2 ? L.name
+    // the button says what the next press shows
+    els.action.textContent = step < K() ? (step === 0 ? L.phrase : L.more)
+      : step < SHARP() ? (L[REVEAL[step - K()]] || L.all)
+      : step === SHARP() ? L.name
       : last ? L.done : L.next;
     els.action.classList.toggle('gold', st === 2 && step === SHARP());
     // a label that is just an emoji (e.g. "👄") gets a bigger, round-ish button
@@ -872,7 +1006,7 @@ function unveil({data, people, photos, els, music, burst, theme}) {
       step++;
       sfx.clue();
       render(true);
-    } else if (step < SHARP()) {  // mouth, then eyes, then the whole portrait
+    } else if (step < SHARP()) {  // the next reveal step
       step++;
       if (!music.muted) whoosh();
       render();

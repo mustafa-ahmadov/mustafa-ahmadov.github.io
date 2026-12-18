@@ -49,7 +49,7 @@ There are three versions of the same game. They all use the people, photos and s
 
 | Card | How the portrait is hidden |
 |---|---|
-| **(piksel)** | big pixel squares → phrase → sharp mouth → sharp eyes → whole portrait |
+| **(piksel)** | big pixel squares → head outline + forearms → one eye → both eyes → eyes down to the nose → whole portrait. **No phrase on screen**: the presenter reads it from the printed list |
 | **(bulanıq)** | blur → phrase → sharp mouth → sharp eyes → whole portrait |
 | **(tədricən)** | blur only, a little lighter at every press → whole portrait |
 
@@ -62,8 +62,17 @@ Every version ends with the name (chime + confetti).
 - **Made for a presentation clicker:**
   - **PageDown / →** goes forward, **PageUp / ←** goes back.
   - **Hold the back button for 7 seconds** (a ring counts down) or press **R twice** to restart from the first person.
-- **Button texts** (Azerbaijani) are in `"labels"` in the same file.
-- **Mouth and eyes:** `"mouth": [x, y, width]` and `"eyes": [[x, y, width], [x, y, width]]` give where the mouth and each eye are, as fractions of the photo (0–1 across, 0–1 down). Nudge them if a new photo's cut-out is off.
+- **Button texts** (Azerbaijani, mostly icons) are in `"labels"` in the same file.
+- **Steps per version** are set in each version's `index.html` (`start({reveal: [...], phrase: false})`).
+- **Where the revealed areas are** (fractions of the photo: 0–1 across, 0–1 down; measured with the Mac's face/body detection):
+  - (piksel) uses `"reveal"`:
+    - `"head"` = the outline ellipse `[x, y, width/2, height/2]`;
+    - `"face"` = the part inside it that stays hidden;
+    - `"eyes"` = `[[x, y, width], [x, y, width]]`, the first is the eye shown alone;
+    - `"nose"` = `[x, top, bottom, width]` (eyebrows to nose tip);
+    - `"arms"` = forearms as `[x1, y1, x2, y2, thickness]`.
+  - (bulanıq) uses `"mouth": [x, y, width]` and `"eyes"`.
+  - Nudge a number if a cut-out is off on a new photo.
 - **Optional settings at the top of `people.json`:**
   - `"pixels"`: squares across the hidden portrait in (piksel) (default 14; more = easier);
   - `"blur"`: blur strength in (bulanıq) (default 42);
