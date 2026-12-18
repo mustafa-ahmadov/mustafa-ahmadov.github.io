@@ -313,3 +313,6 @@ body.theme-aristocrat {
 }
 .hide-blur.mode-unveil .portrait.clear img#photo { filter: none; }
 .hide-blur.mode-unveil .portrait.instant img#photo { transition: none; }
+
+/* emoji-only button labels (👄 👀 🖼️ 🔍): bigger icon, wider pill */
+.theme-aristocrat .unveil-panel .pill-button.icon-only { font-size: 34px; line-height: 1; min-width: 140px; padding: 10px 28px; }

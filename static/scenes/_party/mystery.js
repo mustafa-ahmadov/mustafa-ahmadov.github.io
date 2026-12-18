@@ -818,6 +818,8 @@ function unveil({data, people, photos, els, music, burst, theme}) {
       : st === 2 ? L.name
       : last ? L.done : L.next;
     els.action.classList.toggle('gold', st === 2 && step === SHARP());
+    // a label that is just an emoji (e.g. "👄") gets a bigger, round-ish button
+    els.action.classList.toggle('icon-only', !/[\p{L}\p{N}]/u.test(els.action.textContent));
     els.back.hidden = index === 0 && step === 0;
   }
 

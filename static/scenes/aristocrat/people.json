@@ -2,7 +2,7 @@
   "title": "Kimdir bu aristokrat?",
   "mode": "unveil",
   "musicStart": 60,
-  "labels": {"phrase": "💬 Ən çox istifadə etdiyi ifadə", "more": "💬 İfadənin davamı", "sharper": "🔍 Daha aydın", "mouth": "👄 Ağzı göstər", "eyes": "👀 Gözləri göstər", "all": "🖼️ Tam şəkil", "name": "👑 Adı göstər", "next": "Növbəti →", "done": "🎉 Son", "missing": "Şəkil tapılmadı:"},
+  "labels": {"phrase": "💬 Ən çox istifadə etdiyi ifadə", "more": "💬 İfadənin davamı", "sharper": "🔍", "mouth": "👄", "eyes": "👀", "all": "🖼️", "name": "👑 Adı göstər", "next": "Növbəti →", "done": "🎉 Son", "missing": "Şəkil tapılmadı:"},
   "people": [
     {"name": "Bəhruz Bəhramov", "photo": "bahruz_ars.jpeg", "mouth": [0.521, 0.348, 0.065], "eyes": [[0.481, 0.278, 0.035], [0.562, 0.276, 0.038]], "phrase": ["True…", "True… True", "True… True… Amma"]},
     {"name": "Rövşən Cavadov", "photo": "rovshan_ars.jpeg", "mouth": [0.521, 0.372, 0.055], "eyes": [[0.486, 0.309, 0.029], [0.555, 0.306, 0.033]], "phrase": "Bu texniki məsələdir"},
