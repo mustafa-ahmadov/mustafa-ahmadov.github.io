@@ -43,17 +43,12 @@ title texts in `_messages/` need a restart.
 
 ## The game: "Kimdir bu aristokrat?"
 
-On the homepage, press **Play** (or **type `game`**) to show the three game cards.
-There are three versions of the same game. They all use the people, photos and song in
-`static/scenes/aristocrat/`, so edit only that folder.
+On the homepage, press **Play** (or **type `game`**) to show the game card.
 
-| Card | How the portrait is hidden |
-|---|---|
-| **(piksel)** | big pixel squares → head outline + forearms → one eye → both eyes → eyes down to the nose → whole portrait. **No phrase on screen**: the presenter reads it from the printed list |
-| **(bulanıq)** | blur → phrase → sharp mouth → sharp eyes → whole portrait |
-| **(tədricən)** | blur only, a little lighter at every press → whole portrait |
-
-Every version ends with the name (chime + confetti).
+Each portrait, one press at a time: big pixel squares → head outline + forearms → one eye →
+both eyes → eyes down to the nose → whole portrait ("Kimdir? 🤔") → name (chime + confetti).
+**The phrases are not shown on screen**: the presenter reads them from a printed list, in the
+order of `people.json` (the counter at the top, e.g. "3 / 8", is the number on the list).
 
 - **People:** `static/scenes/aristocrat/people.json`. **Photos:** `static/scenes/aristocrat/photos/`.
   - Each person has `"name"`, `"photo"` (exact file name) and `"phrase"`.
@@ -63,20 +58,18 @@ Every version ends with the name (chime + confetti).
   - **PageDown / →** goes forward, **PageUp / ←** goes back.
   - **Hold the back button for 7 seconds** (a ring counts down) or press **R twice** to restart from the first person.
 - **Button texts** (Azerbaijani, mostly icons) are in `"labels"` in the same file.
-- **Steps per version** are set in each version's `index.html` (`start({reveal: [...], phrase: false})`).
+- **The steps** are set in `static/scenes/aristocrat/index.html` (`start({reveal: [...], phrase: false})`).
 - **Where the revealed areas are** (fractions of the photo: 0–1 across, 0–1 down; measured with the Mac's face/body detection):
-  - (piksel) uses `"reveal"`:
+  - `"reveal"`:
     - `"head"` = the outline ellipse `[x, y, width/2, height/2]`;
     - `"face"` = the part inside it that stays hidden;
     - `"eyes"` = `[[x, y, width], [x, y, width]]`, the first is the eye shown alone;
     - `"nose"` = `[x, top, bottom, width]` (eyebrows to nose tip);
     - `"arms"` = forearms as `[x1, y1, x2, y2, thickness]`.
-  - (bulanıq) uses `"mouth": [x, y, width]` and `"eyes"`.
+  - `"mouth"` and the top-level `"eyes"` were used by the removed blur version; they are kept in case it comes back.
   - Nudge a number if a cut-out is off on a new photo.
 - **Optional settings at the top of `people.json`:**
-  - `"pixels"`: squares across the hidden portrait in (piksel) (default 14; more = easier);
-  - `"blur"`: blur strength in (bulanıq) (default 42);
-  - `"blurSteps"`: blur at each press in (tədricən) (default `[24, 16, 10, 6, 3, 0]`: start, from the phrase on, then one value per press);
+  - `"pixels"`: squares across the hidden portrait (default 14; more = easier);
   - `"faceZoom"`: how close the view goes on the face (default 2.4).
 - **Song:** `static/scenes/aristocrat/music.mp3`. `"musicStart"` sets the start second.
 
@@ -107,8 +100,7 @@ Every version ends with the name (chime + confetti).
 |---|---|
 | `start.sh`, `stop.sh`, `publish.sh` | the commands above |
 | `static/scenes/aristocrat/` | the game: people, photos, song, look (`theme.css`) |
-| `static/scenes/aristoblur/`, `static/scenes/aristofade/` | the other two versions (they reuse `aristocrat/`) |
-| `static/scenes/_party/mystery.js` | the game logic shared by all versions |
+| `static/scenes/_party/mystery.js` | the game logic (it can also do blur versions: the removed (bulanıq) and (tədricən) folders are in `~/Desktop/santa-games/removed-games/`) |
 | `static/scenes/modvil/` | homepage (village, title, Play button, game cards) |
 | `tools/export.js`, `.github/workflows/deploy.yml` | building and publishing the live site |
 | `static/`, `prod/`, `build/`, `serve.js` | website shell and local server |

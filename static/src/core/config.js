@@ -319,7 +319,7 @@ export function nav() {
 }
 
 // SOFAZ: the games menu lists only our own games (the remote Santa Tracker list is ignored).
-const SOFAZ_GAMES = Object.freeze(['aristocrat', 'aristofade', 'aristoblur']);
+const SOFAZ_GAMES = Object.freeze(['aristocrat']);
 
 
 /**

@@ -70,8 +70,6 @@ export default {
   'santasearch': _msg`scene_santasearch`,
   'santaselfie': _msg`scene_santaselfie`,
   'aristocrat': _msg`scene_aristocrat`,
-  'aristoblur': _msg`scene_aristoblur`,
-  'aristofade': _msg`scene_aristofade`,
   'satellite': _msg`scene_videoscene_satellite`,
   'seasonofgiving': _msg`scene_seasonofgiving`,
   'selfies': _msg`scene_videoscene_selfies`,

@@ -25,7 +25,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'dist');
 const PORT = 8100;           // pages; static files are on PORT + 80 (see serve.js)
 const STATIC_PORT = PORT + 80;
-const GAMES = ['aristocrat', 'aristoblur', 'aristofade'];
+const GAMES = ['aristocrat'];
 
 const args = process.argv.slice(2);
 const siteArg = args[args.indexOf('--site') + 1];

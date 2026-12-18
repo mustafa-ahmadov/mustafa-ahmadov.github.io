@@ -196,7 +196,7 @@ async function serve() {
 
     // SOFAZ: only the homepage and the party games exist; send any other page home.
     const otherScene = /^\/(\w+)\.html$/.exec(req.path);
-    if (otherScene && !['index', 'aristocrat', 'aristoblur', 'aristofade', 'error', 'upgrade'].includes(otherScene[1])) {
+    if (otherScene && !['index', 'aristocrat', 'error', 'upgrade'].includes(otherScene[1])) {
       res.writeHead(302, {'Location': '/'});
       return res.end();
     }

@@ -66,7 +66,7 @@ export default function configureCustomKeys(loaderElement) {
   document.body.addEventListener('keydown', (ev) => {
     // SOFAZ: party games are run with a presentation clicker. If the key landed on the site frame
     // (not inside the game), pass it on so the very first press already counts, then focus the game.
-    const PARTY = ['aristocrat', 'aristoblur', 'aristofade'];
+    const PARTY = ['aristocrat'];
     const state = global.getState();
     if (PARTY.includes(state.route) && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
       if (ev.key === 'F5') {

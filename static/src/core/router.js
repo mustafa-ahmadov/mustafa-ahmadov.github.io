@@ -62,7 +62,7 @@ function pathnameForLocation(location) {
 export function normalizeRoute(route) {
   const out = String(route || '').toLowerCase().replace(/[^\w]/g, '');
   // SOFAZ: only the homepage ('') and our own scenes exist; anything else goes home.
-  return ['aristocrat', 'aristoblur', 'aristofade'].includes(out) ? out : '';
+  return ['aristocrat'].includes(out) ? out : '';
 }
 
 

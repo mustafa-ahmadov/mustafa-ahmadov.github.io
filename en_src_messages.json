@@ -2488,13 +2488,7 @@
     "message": "Santa Search"
   },
   "scene_aristocrat": {
-    "message": "Kimdir bu aristokrat? (piksel)"
-  },
-  "scene_aristoblur": {
-    "message": "Kimdir bu aristokrat? (bulanıq)"
-  },
-  "scene_aristofade": {
-    "message": "Kimdir bu aristokrat? (tədricən)"
+    "message": "Kimdir bu aristokrat?"
   },
   "scene_santaselfie": {
     "description": "Title of a scene/game. Give Santa a new hairstyle.",
